@@ -36,29 +36,44 @@ J'essaie maintenant de trouver des zones dans la partie des données du fichier 
 Si on regarde la représentation d'une longitude et latitude pour une coordonée GPS, on a la forme suivante: =XX°XX'XX.XX"X=
 On aurait donc une latitude et longitude représentable sur 5 octets.
 
+Un point valide est: 458423685 31322988
+
+Pour retrouver le point valide, on utilise la fenetre find en jouant sur les types qu'on veut chercher. On trouve alors un type uint32. Ces 4 octets sont à partir de 26 octets dans la trame.
+
+*** Structure finale
+
 #+begin_src c
   // Tools
 
   struct trame {
-      u8 block[49];
+      u8 block[26]; // données accéléromètre
+      u32 lat;
+      u32 long;
+      u8 after[15];
   };
 
   // Décodage
 
   struct header {
       u16 start;
-    
+
       u8 ff_block[256];
       u8 metadonnees[70];
-    
+
       u8 zeros_block[160]; // 256 bytes with the next ff_block
       u8 ff_block_2[96];
   };
 
   struct donnees {
-      trame ts[999];
+      trame ts[10]; // afficher les 10 premières trames
   };
 
   header dwilen_at_0x00 @ 0x00;
   donnees donnees_at_0x248 @ 0x248;
 #+end_src
+
+* Extraction des données
+
+Pour extraire les données, j'ai utilisé un petit script python qui lit d'abord le header de taille 584 octets puis lis trame par trame de taille 49 octets. Dans la trame lu, on extrait juste les 8 octets après l'octet numéro 26. On a ainsi la latitude et la longitude (dans cet ordre). Je convertis les valeurs hexadécimale/binaire en entier non signée et je les divise par 10 millions pour les mettre au format décimale du GPS.
+
+Pour l'écriture du csv, il s'agit juste d'un fichier basique où chaque ligne est séparée par un retour à la ligne et les colonnes par des virgules.
