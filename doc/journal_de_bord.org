@@ -1,10 +1,59 @@
-* TP2 - Sécurité des objets
+* Setup :ignore:
+
+#+SETUPFILE: https://hozendev.github.io/hozen-style/latex/hozen.setup
+#+LATEX_HEADER: \setlength{\arrayrulewidth}{0.3mm}
+#+LATEX_HEADER: \setlength{\tabcolsep}{3pt}
+#+LATEX_HEADER: \renewcommand{\arraystretch}{1.2}
+#+LATEX_HEADER: \usepackage[parfill]{parskip}
+
+* Page de garde :ignore:
+** Informations :ignore:
+
+#+AUTHOR: Auteur: DUREL Enzo
+#+AUTHOR: \newline
+#+AUTHOR: Référent: PETIT Clément & MARCHAND Pierre
+#+TITLE: Sécurité des objets connectés
+#+OPTIONS: toc:nil
+#+OPTIONS: \n:t
+
+** Logo :ignore:
+
+#+ATTR_LATEX: :width 5cm :align left
+file:~/orgmode_latex_export_img/logo_isima_30.jpg
+
+** newpage :noexport:
+
+#+begin_export latex
+\newpage
+#+end_export
+
+** Table des matières :ignore:
+
+#+LATEX: \thispagestyle{empty}
+#+TOC: headlines 3
+#+LATEX: \pagenumbering{arabic} 
+
+** Listes                                                            :ignore:
+
+#+begin_export latex
+\thispagestyle{empty}
+% \listoffigures
+% \listoftables
+\clearpage
+\pagenumbering{arabic} 
+#+end_export
+
+** newpage :ignore:
+
+#+begin_export latex
+\newpage
+#+end_export
+
 * Objectif
 
 Décoder les points GPS d'un fichier grâce à du reverse engineering avec ImHex.
 
 * Démarches
-
 ** Créer des structures de fichier
 
 L'approche pour pouvoir décoder un fichier est de faire des structures de données en délimitant des zones qui une à une sont plus simplement identifiables.
