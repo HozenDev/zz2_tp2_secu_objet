@@ -1,0 +1,61 @@
+* TP2 - Sécurité des objets
+* Objectif
+
+Décoder les points GPS d'un fichier grâce à du reverse engineering avec ImHex.
+
+* Démarches
+
+** Créer des structures de fichier
+
+L'approche pour pouvoir décoder un fichier est de faire des structures de données en délimitant des zones qui une à une sont plus simplement identifiables.
+
+*** Début du fichier et métadonnées
+
+Voici une structure permettant de délimiter grossièrement le début d'un fichier de trajet avant le début de ce qui ressemble à des données.
+
+#+begin_src c
+  struct dwilen {
+      u16 start;
+    
+      u8 ff_block[256];
+      u8 metadonnees[70];
+    
+      u8 zeros_block[160]; // 256 bytes with the next ff_block
+      u8 ff_block_2[96];
+  };
+  dwilen dwilen_at_0x00 @ 0x00;
+#+end_src
+ 
+*** Données du fichier
+
+J'essaie maintenant de trouver des zones dans la partie des données du fichier pour essayer donner un sens à celle-ci. Avec un rapide coup d'oeil, nous pouvons voir qu'il y l'octet 6B qui se répète ce qui se traduit par le caractère 'k' dans la table ASCII. Comme ce caractère se répète continuellement sans prendre en compte des différents types de données présent (GPS, Accéléromètre, Température, ...) on peut laisser penser qu'il s'agit d'un octet correspondant plus à une action du style (suivant, commencenement) qu'une donnée voulue.
+
+Si on regarde la représentation d'une longitude et latitude pour une coordonée GPS, on a la forme suivante: =XX°XX'XX.XX"X=
+On aurait donc une latitude et longitude représentable sur 5 octets.
+
+#+begin_src c
+  // Tools
+
+  struct trame {
+      u8 block[49];
+  };
+
+  // Décodage
+
+  struct header {
+      u16 start;
+    
+      u8 ff_block[256];
+      u8 metadonnees[70];
+    
+      u8 zeros_block[160]; // 256 bytes with the next ff_block
+      u8 ff_block_2[96];
+  };
+
+  struct donnees {
+      trame ts[999];
+  };
+
+  header dwilen_at_0x00 @ 0x00;
+  donnees donnees_at_0x248 @ 0x248;
+#+end_src

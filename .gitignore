@@ -5,3 +5,9 @@
 !/README.org
 
 !/files
+
+!/doc
+/doc/*
+
+!/doc/journal_de_bord.org
+!/doc/journal_de_bord.pdf
